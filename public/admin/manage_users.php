@@ -111,61 +111,62 @@ if (isset($_GET['edit']) && $_GET['edit'] !== ''){
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Manage Users - <?=$config['APP_NAME']?></title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/fire-alert/assets/css/theme.css">
 </head>
-<body class="min-h-screen bg-slate-900 text-slate-100">
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-red-950 to-slate-900 text-slate-100">
   <div class="flex">
     <?php $active = 'users'; include __DIR__ . '/sidebar.php'; ?>
-    <main class="flex-1 p-8">
-      <h1 class="text-2xl mb-4">Manage Users</h1>
+    <main class="flex-1 p-6 max-w-7xl">
+      <h1 class="text-2xl mb-4 font-extrabold">Manage Users</h1>
       <div class="mb-4 flex items-center justify-between">
         <div>
-          <button id="createUserBtn" class="px-4 py-2 bg-green-600 rounded">Create New User</button>
+          <button id="createUserBtn" class="btn-primary">Create New User</button>
         </div>
-        <div class="text-sm text-slate-300"><?php if($err): ?><span class="text-red-400"><?=htmlspecialchars($err)?></span><?php elseif(!empty($_GET['msg'])): ?><span class="text-green-300"><?=htmlspecialchars($_GET['msg'])?></span><?php endif;?></div>
+        <div class="text-sm text-slate-300"><?php if($err): ?><span class="status-danger"><?=htmlspecialchars($err)?></span><?php elseif(!empty($_GET['msg'])): ?><span class="status-success"><?=htmlspecialchars($_GET['msg'])?></span><?php endif;?></div>
       </div>
 
       <!-- Create User Modal -->
-      <div id="createUserModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 hidden">
-        <div class="bg-slate-800 p-6 rounded w-full max-w-md">
+      <div id="createUserModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 hidden" role="dialog" aria-modal="true" aria-labelledby="createUserTitle">
+        <div class="glass-effect p-6 rounded w-full max-w-md">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold">Create New User</h2>
-            <button id="closeCreateModalBtn" class="text-slate-200">✕</button>
+            <h2 id="createUserTitle" class="text-xl font-semibold">Create New User</h2>
+            <button id="closeCreateModalBtn" data-close class="text-slate-200" aria-label="Close">✕</button>
           </div>
           <form method="post" id="createUserForm" class="space-y-4">
             <input type="hidden" name="action" value="create_user">
             <div>
               <label class="block text-sm text-slate-300">Username</label>
-              <input name="username" id="username" class="w-full p-2 rounded bg-slate-700 text-white" />
+              <input name="username" id="username" class="input-field w-full" />
             </div>
             <div>
               <label class="block text-sm text-slate-300">Email <span class="text-red-400">*</span></label>
-              <input name="email" id="email" type="email" required class="w-full p-2 rounded bg-slate-700 text-white" />
+              <input name="email" id="email" type="email" required class="input-field w-full" />
             </div>
             <div>
               <label class="block text-sm text-slate-300">Password <span class="text-red-400">*</span></label>
-              <input name="password" id="password" type="password" required class="w-full p-2 rounded bg-slate-700 text-white" />
+              <input name="password" id="password" type="password" required class="input-field w-full" />
             </div>
             <div>
               <label class="block text-sm text-slate-300">Role</label>
-              <select name="role" id="role" class="w-full p-2 rounded bg-slate-700 text-white">
+              <select name="role" id="role" class="input-field w-full">
                 <option value="user">User</option>
                 <option value="admin">Admin</option>
               </select>
             </div>
             <div>
               <label class="block text-sm text-slate-300">Assigned Node (optional)</label>
-              <input name="assigned_node" id="assigned_node" class="w-full p-2 rounded bg-slate-700 text-white" />
+              <input name="assigned_node" id="assigned_node" class="input-field w-full" />
               <p class="text-xs text-slate-500 mt-1">Admins cannot be assigned nodes. Leave blank for admins.</p>
             </div>
             <div class="flex items-center justify-end space-x-2">
-              <button type="button" id="cancelCreateBtn" class="px-4 py-2 rounded bg-slate-600">Cancel</button>
-              <button type="submit" class="px-4 py-2 rounded bg-green-600">Create</button>
+              <button type="button" id="cancelCreateBtn" class="btn-secondary">Cancel</button>
+              <button type="submit" class="btn-primary">Create</button>
             </div>
             <div id="createModalError" class="text-sm text-red-400 hidden"></div>
           </form>
         </div>
       </div>
-      <div class="bg-white/5 p-4 rounded">
+      <div class="bg-white/5 p-4 rounded feature-card">
         <table class="w-full text-sm">
           <thead class="text-left text-slate-300"><tr><th>Username</th><th>Email</th><th>Role</th><th>Assigned Node</th><th>Actions</th></tr></thead>
           <tbody>
@@ -179,12 +180,12 @@ if (isset($_GET['edit']) && $_GET['edit'] !== ''){
                 <?php if(($u['role'] ?? '') === 'admin'): ?>
                   <button class="px-2 py-1 rounded bg-slate-600 text-slate-400 cursor-not-allowed" title="Admins cannot be assigned to nodes">Edit</button>
                 <?php else: ?>
-                  <a href="?edit=<?=urlencode($u['id'])?>" class="px-2 py-1 bg-yellow-600 rounded">Edit</a>
+                  <a href="?edit=<?=urlencode($u['id'])?>" class="btn-secondary px-2 py-1">Edit</a>
                 <?php endif; ?>
                 <form method="post" class="inline-block m-0">
                   <input type="hidden" name="action" value="delete_user">
                   <input type="hidden" name="id" value="<?=htmlspecialchars($u['id'])?>">
-                  <button type="submit" class="px-2 py-1 bg-red-600 rounded">Delete</button>
+                  <button type="submit" class="btn-primary bg-red-600 text-white">Delete</button>
                 </form>
               </td>
             </tr>
@@ -194,37 +195,37 @@ if (isset($_GET['edit']) && $_GET['edit'] !== ''){
       </div>
 
       <!-- Edit User Modal -->
-      <div id="editUserModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 hidden">
-        <div class="bg-slate-800 p-6 rounded w-full max-w-md">
+      <div id="editUserModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 hidden" role="dialog" aria-modal="true" aria-labelledby="editUserTitle">
+        <div class="glass-effect p-6 rounded w-full max-w-md">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold">Edit User</h2>
-            <button id="closeEditUserBtn" class="text-slate-200">✕</button>
+            <h2 id="editUserTitle" class="text-xl font-semibold">Edit User</h2>
+            <button id="closeEditUserBtn" data-close class="text-slate-200" aria-label="Close">✕</button>
           </div>
           <form method="post" id="editUserForm" class="space-y-4">
             <input type="hidden" name="action" value="update_user">
             <input type="hidden" name="id" id="edit_user_id">
             <div>
               <label class="block text-sm text-slate-300">Username</label>
-              <input name="username" id="edit_username" class="w-full p-2 rounded bg-slate-700 text-white" />
+              <input name="username" id="edit_username" class="input-field w-full" />
             </div>
             <div>
               <label class="block text-sm text-slate-300">Email</label>
-              <input name="email" id="edit_email" readonly class="w-full p-2 rounded bg-slate-700 text-white opacity-75" />
+              <input name="email" id="edit_email" readonly class="input-field w-full opacity-75" />
             </div>
             <div>
               <label class="block text-sm text-slate-300">Role</label>
-              <select name="role" id="edit_role" class="w-full p-2 rounded bg-slate-700 text-white">
+              <select name="role" id="edit_role" class="input-field w-full">
                 <option value="user">User</option>
                 <option value="admin">Admin</option>
               </select>
             </div>
             <div>
               <label class="block text-sm text-slate-300">Assigned Node</label>
-              <input name="assigned_node" id="edit_assigned_node" class="w-full p-2 rounded bg-slate-700 text-white" />
+              <input name="assigned_node" id="edit_assigned_node" class="input-field w-full" />
             </div>
             <div class="flex items-center justify-end space-x-2">
-              <button type="button" id="cancelEditUserBtn" class="px-4 py-2 rounded bg-slate-600">Cancel</button>
-              <button type="submit" class="px-4 py-2 rounded bg-amber-600">Update User</button>
+              <button type="button" id="cancelEditUserBtn" class="btn-secondary">Cancel</button>
+              <button type="submit" class="btn-primary">Update User</button>
             </div>
             <div id="editUserError" class="text-sm text-red-400 hidden"></div>
           </form>
@@ -234,6 +235,8 @@ if (isset($_GET['edit']) && $_GET['edit'] !== ''){
   </div>
 </body>
 </html>
+
+<script src="/fire-alert/assets/js/main.js"></script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function(){

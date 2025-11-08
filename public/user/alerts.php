@@ -15,30 +15,40 @@ if ($assigned) $alerts = get_node_alerts($assigned) ?? [];
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Alerts - <?=$config['APP_NAME']?></title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/fire-alert/assets/css/theme.css">
 </head>
-<body class="min-h-screen bg-slate-900 text-slate-100">
+  </head>
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-red-950 to-slate-900 text-slate-100">
   <div class="flex">
     <?php $active = 'alerts'; require __DIR__ . '/sidebar.php'; ?>
-    <main class="flex-1 p-8">
-      <h2 class="text-2xl mb-4">Alerts</h2>
-      <div class="bg-white/5 rounded-lg p-4">
-        <table class="w-full text-sm">
-          <thead class="text-left text-slate-300"><tr><th>Type</th><th>Value</th><th>Status</th><th>Time</th></tr></thead>
-          <tbody>
-            <?php if(!$alerts): ?>
-              <tr><td colspan="4" class="text-slate-400">No alerts.</td></tr>
-            <?php else: foreach($alerts as $a): ?>
-              <tr class="border-b border-white/5">
-                <td><?=htmlspecialchars($a['type'] ?? 'unknown')?></td>
-                <td><?=htmlspecialchars($a['value'] ?? '-')?></td>
-                <td class="text-red-400 font-semibold"><?=htmlspecialchars($a['status'] ?? 'new')?></td>
-                <td><?=htmlspecialchars($a['time'] ?? '-')?></td>
-              </tr>
-            <?php endforeach; endif; ?>
-          </tbody>
-        </table>
+    <main class="flex-1 p-6 max-w-7xl">
+      <h2 class="text-2xl mb-4 font-extrabold">Alerts</h2>
+      <div class="space-y-4">
+        <?php if (!$alerts): ?>
+          <div class="p-4 feature-card text-slate-300">No alerts.</div>
+        <?php else: foreach($alerts as $a):
+          $status = strtolower($a['status'] ?? 'new');
+          $border = 'border-slate-600';
+          if (strpos($status,'crit') !== false || $status === 'critical') $border = 'border-red-500';
+          elseif (strpos($status,'warn') !== false || $status === 'warning') $border = 'border-amber-400';
+        ?>
+          <div class="p-4 bg-white/5 rounded glass-effect border-l-4 <?= $border ?>">
+            <div class="flex items-start justify-between">
+              <div>
+                <div class="font-semibold text-slate-100"><?=htmlspecialchars($a['type'] ?? 'unknown')?></div>
+                <div class="text-sm text-slate-300"><?=htmlspecialchars($a['value'] ?? '-')?></div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm <?= ($border === 'border-red-500') ? 'status-danger' : 'text-amber-400' ?> font-semibold"><?=htmlspecialchars($a['status'] ?? 'new')?></div>
+                <div class="text-xs text-slate-400 mt-1"><?=htmlspecialchars($a['time'] ?? '-')?></div>
+              </div>
+            </div>
+          </div>
+        <?php endforeach; endif; ?>
       </div>
     </main>
   </div>
+
+  <script src="/fire-alert/assets/js/main.js"></script>
 </body>
 </html>

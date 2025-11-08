@@ -106,39 +106,41 @@ if (isset($_GET['msg']) && $_GET['msg'] !== ''){
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Manage Nodes - <?=$config['APP_NAME']?></title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/fire-alert/assets/css/theme.css">
 </head>
-<body class="min-h-screen bg-slate-900 text-slate-100">
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-red-950 to-slate-900 text-slate-100">
   <div class="flex">
     <?php $active = 'nodes'; include __DIR__ . '/sidebar.php'; ?>
-    <main class="flex-1 p-8">
-      <h1 class="text-2xl mb-4">Manage Nodes</h1>
+    <main class="flex-1 p-6 max-w-7xl">
+      <h1 class="text-2xl mb-4 font-extrabold">Manage Nodes</h1>
       <div class="mb-4 flex items-center justify-between">
         <div>
-          <button id="addNodeBtn" class="px-4 py-2 bg-green-600 rounded">Add Node</button>
+          <button id="addNodeBtn" class="btn-primary">Add Node</button>
         </div>
-        <div class="text-sm text-slate-300"><?php if($err): ?><span class="text-red-400"><?=htmlspecialchars($err)?></span><?php elseif($msg): ?><span class="text-green-300"><?=htmlspecialchars($msg)?></span><?php endif;?></div>
+        <div class="text-sm text-slate-300"><?php if($err): ?><span class="status-danger"><?=htmlspecialchars($err)?></span><?php elseif($msg): ?><span class="status-success"><?=htmlspecialchars($msg)?></span><?php endif;?></div>
       </div>
 
       <!-- Add Node Modal -->
-      <div id="addNodeModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 hidden">
-        <div class="bg-slate-800 p-6 rounded w-full max-w-lg">
+      <div id="addNodeModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 hidden" role="dialog" aria-modal="true" aria-labelledby="addNodeTitle">
+        <div class="glass-effect p-6 rounded w-full max-w-lg">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold">Add New Node</h2>
-            <button id="closeModalBtn" class="text-slate-200">✕</button>
+            <h2 id="addNodeTitle" class="text-xl font-semibold">Add New Node</h2>
+            <button id="closeModalBtn" data-close class="text-slate-200" aria-label="Close">✕</button>
           </div>
           <form method="post" id="addNodeForm" class="space-y-4">
             <input type="hidden" name="action" value="add_node">
             <div>
               <label class="block text-sm text-slate-300">Node ID <span class="text-red-400">*</span></label>
-              <input name="node_id" id="node_id" required class="w-full p-2 rounded bg-slate-700 text-white" />
+              <input name="node_id" id="node_id" required class="input-field w-full" />
             </div>
             <div>
               <label class="block text-sm text-slate-300">Location</label>
-              <input name="location" id="location" class="w-full p-2 rounded bg-slate-700 text-white" />
+              <input name="location" id="location" class="input-field w-full" />
             </div>
             <div>
               <label class="block text-sm text-slate-300">Contact Email <span class="text-red-400">*</span> </label>
-              <select name="contact_email" id="contact_email" required class="w-full p-2 rounded bg-slate-700 text-white">
+              <select name="contact_email" id="contact_email" required class="input-field w-full">
                 <?php foreach($users_for_contact as $u): ?>
                   <option value="<?=htmlspecialchars($u['email'])?>"><?=htmlspecialchars($u['username'] . ' <' . $u['email'] . '>')?></option>
                 <?php endforeach; ?>
@@ -146,11 +148,11 @@ if (isset($_GET['msg']) && $_GET['msg'] !== ''){
             </div>
             <div>
               <label class="block text-sm text-slate-300">Backup Email</label>
-              <input name="backup_email" id="backup_email" type="email" class="w-full p-2 rounded bg-slate-700 text-white" />
+              <input name="backup_email" id="backup_email" type="email" class="input-field w-full" />
             </div>
             <div class="flex items-center justify-end space-x-2">
-              <button type="button" id="cancelBtn" class="px-4 py-2 rounded bg-slate-600">Cancel</button>
-              <button type="submit" class="px-4 py-2 rounded bg-green-600">Create Node</button>
+              <button type="button" id="cancelBtn" class="btn-secondary">Cancel</button>
+              <button type="submit" class="btn-primary">Create Node</button>
             </div>
             <div id="modalError" class="text-sm text-red-400 hidden"></div>
           </form>
@@ -158,25 +160,25 @@ if (isset($_GET['msg']) && $_GET['msg'] !== ''){
       </div>
 
         <!-- Edit Node Modal -->
-        <div id="editNodeModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 hidden">
-          <div class="bg-slate-800 p-6 rounded w-full max-w-lg">
+        <div id="editNodeModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 hidden" role="dialog" aria-modal="true" aria-labelledby="editNodeTitle">
+          <div class="glass-effect p-6 rounded w-full max-w-lg">
             <div class="flex items-center justify-between mb-4">
-              <h2 class="text-xl font-semibold">Edit Node</h2>
-              <button id="closeEditModalBtn" class="text-slate-200">✕</button>
+              <h2 id="editNodeTitle" class="text-xl font-semibold">Edit Node</h2>
+              <button id="closeEditModalBtn" data-close class="text-slate-200" aria-label="Close">✕</button>
             </div>
             <form method="post" id="editNodeForm" class="space-y-4">
               <input type="hidden" name="action" value="update_node">
               <div>
                 <label class="block text-sm text-slate-300">Node ID</label>
-                <input name="node_id" id="edit_node_id" readonly class="w-full p-2 rounded bg-slate-700 text-white" />
+                <input name="node_id" id="edit_node_id" readonly class="input-field w-full" />
               </div>
               <div>
                 <label class="block text-sm text-slate-300">Location</label>
-                <input name="location" id="edit_location" class="w-full p-2 rounded bg-slate-700 text-white" />
+                <input name="location" id="edit_location" class="input-field w-full" />
               </div>
               <div>
                 <label class="block text-sm text-slate-300">Contact Email</label>
-                <select name="contact_email" id="edit_contact_email" class="w-full p-2 rounded bg-slate-700 text-white">
+                <select name="contact_email" id="edit_contact_email" class="input-field w-full">
                   <option value="">-- select contact --</option>
                   <?php foreach($users_for_contact as $u): ?>
                     <option value="<?=htmlspecialchars($u['email'])?>" <?php if(!empty($edit_node) && ($edit_node['contact_email'] ?? '') === $u['email']) echo 'selected';?>><?=htmlspecialchars($u['username'] . ' <' . $u['email'] . '>')?></option>
@@ -185,17 +187,17 @@ if (isset($_GET['msg']) && $_GET['msg'] !== ''){
               </div>
               <div>
                 <label class="block text-sm text-slate-300">Backup Email</label>
-                <input name="backup_email" id="edit_backup_email" type="email" class="w-full p-2 rounded bg-slate-700 text-white" />
+                <input name="backup_email" id="edit_backup_email" type="email" class="input-field w-full" />
               </div>
               <div class="flex items-center justify-end space-x-2">
-                <button type="button" id="cancelEditBtn" class="px-4 py-2 rounded bg-slate-600">Cancel</button>
-                <button type="submit" class="px-4 py-2 rounded bg-amber-600">Update Node</button>
+                <button type="button" id="cancelEditBtn" class="btn-secondary">Cancel</button>
+                <button type="submit" class="btn-primary">Update Node</button>
               </div>
               <div id="editModalError" class="text-sm text-red-400 hidden"></div>
             </form>
           </div>
         </div>
-      <div class="bg-white/5 p-4 rounded">
+      <div class="bg-white/5 p-4 rounded feature-card">
         <table class="w-full text-sm">
           <thead class="text-left text-slate-300"><tr><th>Node ID</th><th>Location</th><th>Contact</th><th>Readings</th><th>Actions</th></tr></thead>
           <tbody>
@@ -208,7 +210,7 @@ if (isset($_GET['msg']) && $_GET['msg'] !== ''){
               <td>
                 <div class="inline-block relative">
                   <button class="px-2 py-1 bg-slate-700 rounded optionsBtn" data-node="<?=htmlspecialchars($n['node_id'])?>">Options ▾</button>
-                  <div class="absolute right-0 mt-2 hidden bg-white/5 p-2 rounded shadow-lg optionsMenu">
+                  <div class="absolute right-0 mt-2 hidden glass-effect p-2 rounded shadow-lg optionsMenu">
                     <a href="manage_nodes.php?edit=<?=urlencode($n['node_id'])?>" class="block px-3 py-1 text-slate-100">Edit</a>
                     <a href="/fire-alert/public/all_alerts.php?node_id=<?=urlencode($n['node_id'])?>" class="block px-3 py-1 text-slate-100">View Alerts</a>
                     <form method="post" class="m-0">
@@ -224,6 +226,7 @@ if (isset($_GET['msg']) && $_GET['msg'] !== ''){
           </tbody>
         </table>
       </div>
+      <script src="/fire-alert/assets/js/main.js"></script>
     </main>
   </div>
 </body>

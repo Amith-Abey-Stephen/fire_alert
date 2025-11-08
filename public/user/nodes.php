@@ -25,18 +25,20 @@ if ($assigned){
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Nodes - <?=$config['APP_NAME']?></title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/fire-alert/assets/css/theme.css">
 </head>
-<body class="min-h-screen bg-slate-900 text-slate-100">
+  </head>
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-red-950 to-slate-900 text-slate-100">
   <div class="flex">
     <?php $active = 'nodes'; require __DIR__ . '/sidebar.php'; ?>
-    <main class="flex-1 p-8">
-      <h2 class="text-2xl mb-4">Nodes</h2>
-      <div class="bg-white/5 rounded-lg p-4 overflow-auto">
+    <main class="flex-1 p-6 max-w-7xl">
+      <h2 class="text-2xl mb-4 font-extrabold">Nodes</h2>
+      <div class="p-4 feature-card overflow-auto">
         <?php if (empty($nodes)): ?>
           <div class="text-center py-12 text-slate-300">
             <div class="text-3xl mb-4">No nodes assigned</div>
             <p class="mb-4">You don't have any nodes assigned to your account. Request access to a node below.</p>
-            <button id="requestAccessBtn" class="inline-block px-4 py-2 bg-amber-600 rounded">Request Access</button>
+            <button id="requestAccessBtn" class="btn-primary">Request Access</button>
           </div>
         <?php else: ?>
           <table class="w-full table-auto text-sm">
@@ -62,18 +64,18 @@ if ($assigned){
           </table>
         <?php endif; ?>
       </div>
-      
+
       <!-- Request Access Modal -->
-      <div id="requestModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 hidden">
-        <div class="bg-slate-800 p-6 rounded w-full max-w-md">
+      <div id="requestModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 hidden" role="dialog" aria-modal="true" aria-labelledby="reqTitle">
+        <div class="glass-effect p-6 rounded w-full max-w-md">
           <div class="flex items-center justify-between mb-4">
-            <h2 class="text-xl font-semibold">Request Access to a Node</h2>
-            <button id="closeRequestModal" class="text-slate-200">✕</button>
+            <h2 id="reqTitle" class="text-xl font-semibold">Request Access to a Node</h2>
+            <button id="closeRequestModal" data-close class="text-slate-200" aria-label="Close">✕</button>
           </div>
           <form method="post" action="/fire-alert/public/user/request_access.php" id="requestForm" class="space-y-4">
             <div>
               <label class="block text-sm text-slate-300">Node (optional)</label>
-              <select name="node_id" class="w-full p-2 rounded bg-slate-700 text-white">
+              <select name="node_id" class="input-field w-full">
                 <option value="">Request access to any node</option>
                 <?php
                 // load available nodes for selection
@@ -86,17 +88,18 @@ if ($assigned){
             </div>
             <div>
               <label class="block text-sm text-slate-300">Message (reason)</label>
-              <textarea name="message" class="w-full p-2 rounded bg-slate-700 text-white" rows="4" placeholder="Why do you need access?"></textarea>
+              <textarea name="message" class="input-field w-full" rows="4" placeholder="Why do you need access?"></textarea>
             </div>
             <input type="hidden" name="csrf" value="<?=htmlspecialchars($_SESSION['csrf'] ?? ($_SESSION['csrf'] = bin2hex(random_bytes(16))))?>">
             <div class="flex items-center justify-end space-x-2">
-              <button type="button" id="cancelRequestBtn" class="px-4 py-2 rounded bg-slate-600">Cancel</button>
-              <button type="submit" class="px-4 py-2 rounded bg-amber-600">Submit Request</button>
+              <button type="button" id="cancelRequestBtn" class="btn-secondary">Cancel</button>
+              <button type="submit" class="btn-primary">Submit Request</button>
             </div>
             <div id="requestError" class="text-sm text-red-400 hidden"></div>
           </form>
         </div>
       </div>
+      <script src="/fire-alert/assets/js/main.js"></script>
       <script>
       document.addEventListener('DOMContentLoaded', function(){
         var btn = document.getElementById('requestAccessBtn');
@@ -105,7 +108,7 @@ if ($assigned){
         var cancel = document.getElementById('cancelRequestBtn');
         var form = document.getElementById('requestForm');
         var err = document.getElementById('requestError');
-        function open(){ if(modal) modal.classList.remove('hidden'); }
+        function open(){ if(modal) modal.classList.remove('hidden'); var fd = modal.querySelector('button[type="submit"]'); if(fd) fd.focus(); }
         function closeModal(){ if(modal) modal.classList.add('hidden'); if(err){ err.classList.add('hidden'); err.textContent = ''; } form.reset(); }
         if (btn) btn.addEventListener('click', function(e){ e.preventDefault(); open(); });
         if (close) close.addEventListener('click', function(e){ e.preventDefault(); closeModal(); });
