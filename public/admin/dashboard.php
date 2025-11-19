@@ -122,13 +122,112 @@ $totalUsers = $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
         </div>
 
         <div class="feature-card p-6">
-          <div class="text-sm text-slate-400 mb-4">Recent Alerts</div>
-          <div class="text-slate-400 text-sm">No recent alerts</div>
+          <div class="text-sm text-slate-400 mb-4">Nodes (live)</div>
+          <div id="nodesList" class="text-slate-400 text-sm">Loading node statuses...</div>
+          <div class="mt-4 text-sm text-slate-400">Realtime alerts:</div>
+          <div id="adminAlertsContainer" class="mt-2"></div>
         </div>
       </div>
 
     </main>
     <script src="/fire-alert/assets/js/main.js"></script>
+    <!-- Firebase realtime client (replace firebaseConfig with your project config) -->
+    <script type="module">
+      const firebaseConfig = {
+        // paste your firebase web config here
+      };
+      if (Object.keys(firebaseConfig).length > 0) {
+        import('https://www.gstatic.com/firebasejs/9.22.1/firebase-app.js').then(({ initializeApp }) => {
+          import('https://www.gstatic.com/firebasejs/9.22.1/firebase-database.js').then(dbMod => {
+            const app = initializeApp(firebaseConfig);
+            const db = dbMod.getDatabase(app);
+            // subscribe to all nodes and show basic last_seen/status
+            const nodesRef = dbMod.ref(db, 'nodes');
+            dbMod.onValue(nodesRef, snap => {
+              const v = snap.val() || {};
+              const list = document.getElementById('nodesList');
+              if (!list) return;
+              list.innerHTML = '';
+              Object.keys(v).forEach(k => {
+                const s = v[k].sensors || {};
+                const last = s.last_seen || '-';
+                const flame = s.flame ? '🔥' : '';
+                const line = document.createElement('div');
+                line.className = 'py-1';
+                line.innerHTML = `<strong>${k}</strong> — ${last} ${flame}`;
+                list.appendChild(line);
+              });
+            });
+
+            // listen for any new alerts under nodes/* and add to admin alerts container
+            // We'll attach a child listener at /nodes and then for each child watch alerts
+            dbMod.onValue(dbMod.ref(db, 'nodes'), snap => {
+              const nodes = snap.val() || {};
+              const container = document.getElementById('adminAlertsContainer');
+              if (!container) return;
+              container.innerHTML = '';
+              Object.keys(nodes).forEach(nodeId => {
+                const alerts = nodes[nodeId].alerts || {};
+                Object.keys(alerts).forEach(aid => {
+                  const a = alerts[aid];
+                  const el = document.createElement('div');
+                  el.className = 'feature-card p-2 mb-2';
+                  el.innerHTML = `<div class="flex justify-between"><div><strong>${a.type}</strong> <small class="text-slate-400">${a.created_at}</small></div><div class="px-2 py-1 rounded-full ${a.level==='critical'?'status-danger':'status-warning'}">${a.level}</div></div><div class="text-sm mt-1">Node: ${nodeId} • Value: ${a.value}</div>`;
+                  container.prepend(el);
+                });
+              });
+            });
+          });
+        });
+      }
+      else {
+        // Polling fallback: request all nodes from server proxy
+        const proxyUrl = '/fire-alert/public/api/all_nodes.php';
+        const renderNodes = (nodes) => {
+          const list = document.getElementById('nodesList');
+          if (!list) return;
+          list.innerHTML = '';
+          Object.keys(nodes || {}).forEach(k => {
+            const s = nodes[k].sensors || {};
+            const last = s.last_seen || '-';
+            const flame = s.flame ? '🔥' : '';
+            const line = document.createElement('div');
+            line.className = 'py-1';
+            line.innerHTML = `<strong>${k}</strong> — ${last} ${flame}`;
+            list.appendChild(line);
+          });
+        };
+
+        const renderAlerts = (nodes) => {
+          const container = document.getElementById('adminAlertsContainer');
+          if (!container) return;
+          container.innerHTML = '';
+          Object.keys(nodes || {}).forEach(nodeId => {
+            const alerts = nodes[nodeId].alerts || {};
+            Object.keys(alerts).forEach(aid => {
+              const a = alerts[aid];
+              const el = document.createElement('div');
+              el.className = 'feature-card p-2 mb-2';
+              el.innerHTML = `<div class="flex justify-between"><div><strong>${a.type}</strong> <small class="text-slate-400">${a.created_at}</small></div><div class="px-2 py-1 rounded-full ${a.level==='critical'?'status-danger':'status-warning'}">${a.level}</div></div><div class="text-sm mt-1">Node: ${nodeId} • Value: ${a.value}</div>`;
+              container.prepend(el);
+            });
+          });
+        };
+
+        const update = async () => {
+          try {
+            const res = await fetch(proxyUrl);
+            if (!res.ok) return;
+            const nodes = await res.json();
+            renderNodes(nodes);
+            renderAlerts(nodes);
+          } catch (e) { console.error('admin proxy error', e); }
+        };
+
+        update();
+        setInterval(update, 10000);
+      }
+    </script>
   </div>
 </body>
 </html>

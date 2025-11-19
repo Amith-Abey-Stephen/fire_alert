@@ -11,8 +11,10 @@ function login_attempt(string $email, string $password){
     $user = $stmt->fetch();
     // If no direct user found for this email, try to resolve it as a node contact/backup email
     if (!$user) {
-        $n = $pdo->prepare('SELECT node_id FROM nodes WHERE contact_email = :email OR backup_email = :email LIMIT 1');
-        $n->execute(['email' => $email]);
+        // Use distinct placeholder names because some PDO drivers
+        // require unique parameter names when the same value appears twice
+        $n = $pdo->prepare('SELECT node_id FROM nodes WHERE contact_email = :email1 OR backup_email = :email2 LIMIT 1');
+        $n->execute(['email1' => $email, 'email2' => $email]);
         $node = $n->fetch();
         if ($node) {
             // find user assigned to that node
